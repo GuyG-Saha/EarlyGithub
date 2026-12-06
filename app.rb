@@ -81,6 +81,16 @@ class EarlyGitHub < Sinatra::Base
     def find_repo!(owner, name)
       halt 404, "No such repository\n" unless valid_name?(owner) && valid_name?(name) && File.directory?(repo_path(owner, name))
     end
+
+    def ls_tree(git_dir, treeish)
+      out, _err, result = Open3.capture3("git", "--git-dir", git_dir, "ls-tree", treeish)
+      return nil unless result.success?
+      out.lines.map do |line|
+        meta, name = line.chomp.split("\t", 2)
+        mode, type, sha = meta.split(" ")
+        { mode: mode, type: type, sha: sha, name: name }
+      end
+    end
   end
 
   get "/" do
@@ -145,4 +155,20 @@ class EarlyGitHub < Sinatra::Base
     end
     erb :repo
   end
+
+  get "/:owner/:name/tree/:ref/*" do |owner, name, ref, path|
+    pass unless valid_name?(owner) && valid_name?(name)
+    @owner, @name = owner, name
+    @path = repo_path(owner, name)
+    halt 404, "No such repository" unless File.directory?(@path)
+
+    # List the contents of the given tree-ish at the given path.
+    # If the path is empty, list the top level of the tree-ish.
+    treeish = path.empty? ? ref : "#{ref}:#{path}"
+    @entries = ls_tree(@path, treeish)
+    halt 404, "No such tree-ish: #{h treeish}" unless @entries
+
+    erb :tree
+  end
+
 end
