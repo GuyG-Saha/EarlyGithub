@@ -82,6 +82,13 @@ class EarlyGitHub < Sinatra::Base
       halt 404, "No such repository\n" unless valid_name?(owner) && valid_name?(name) && File.directory?(repo_path(owner, name))
     end
 
+    # Link to a folder inside a repo, e.g. /GuyG/crypt/tree/main/lib/sub.
+    # Each path segment is escaped so names with spaces or "#" still work.
+    def tree_url(owner, name, ref, path)
+      segments = [owner, name, "tree", ref, *path.split("/").reject(&:empty?)]
+      "/" + segments.map { |segment| Rack::Utils.escape_path(segment) }.join("/")
+    end
+
     def ls_tree(git_dir, treeish)
       out, _err, result = Open3.capture3("git", "--git-dir", git_dir, "ls-tree", treeish)
       return nil unless result.success?
@@ -159,7 +166,7 @@ class EarlyGitHub < Sinatra::Base
   get "/:owner/:name/tree/:ref/*" do |owner, name, ref, path|
     pass unless valid_name?(owner) && valid_name?(name)
     @owner, @name = owner, name
-    @dir = path
+    @ref, @dir = ref, path
     @path = repo_path(owner, name)
     halt 404, "No such repository" unless File.directory?(@path)
 

@@ -14,7 +14,11 @@ git push -u origin main</pre>
   <h3>Files</h3>
   <ul>
     <% @entries.each do |entry| %>
-      <li><%= entry[:type] == "tree" ? "📁" : "📄" %> <%= h entry[:name] %></li>
+      <% if entry[:type] == "tree" %>
+        <li>📁 <a href="<%= h tree_url(@owner, @name, "HEAD", entry[:name]) %>"><%= h entry[:name] %></a></li>
+      <% else %>
+        <li>📄 <%= h entry[:name] %></li>
+      <% end %>
     <% end %>
   </ul>
 <% end %>
