@@ -159,6 +159,7 @@ class EarlyGitHub < Sinatra::Base
   get "/:owner/:name/tree/:ref/*" do |owner, name, ref, path|
     pass unless valid_name?(owner) && valid_name?(name)
     @owner, @name = owner, name
+    @dir = path
     @path = repo_path(owner, name)
     halt 404, "No such repository" unless File.directory?(@path)
 
