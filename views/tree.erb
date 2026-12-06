@@ -1,0 +1,10 @@
+<h2><%= h @owner %>/<%= h @name %>/<%= h @dir %></h2>
+
+<% unless @entries.empty? %>
+  <h3>Files</h3>
+  <ul>
+    <% @entries.each do |entry| %>
+      <li><%= entry[:type] == "tree" ? "📁" : "📄" %> <%= h entry[:name] %></li>
+    <% end %>
+  </ul>
+<% end %>
