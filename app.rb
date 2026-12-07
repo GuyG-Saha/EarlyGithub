@@ -179,4 +179,20 @@ class EarlyGitHub < Sinatra::Base
     erb :tree
   end
 
+  get "/:owner/:name/blob/:ref/*" do |owner, name, ref, path|
+    pass unless valid_name?(owner) && valid_name?(name)
+    @owner, @name = owner, name
+    @ref, @file = ref, path
+    @path = repo_path(owner, name)
+    halt 404, "No such repository" unless File.directory?(@path)
+
+    # Show the contents of the given blob at the given path.
+    blobish = "#{ref}:#{path}"
+    out, _err, result = Open3.capture3("git", "--git-dir", @path, "cat-file", "-p", blobish)
+    halt 404, "No such blob-ish: #{h blobish}" unless result.success?
+    @contents = out
+
+    erb :blob
+  end
+
 end

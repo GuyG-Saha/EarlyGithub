@@ -1,0 +1,5 @@
+<h2><a href="/<%= h @owner %>/<%= h @name %>/<%= h @file %>"><%= h @owner %>/<%= h @name %>/<%= h @file %></a>/<%= h @dir %></h2>
+
+<% unless @contents.empty? %>
+      <pre><%= h @contents %></pre>
+<% end %>
