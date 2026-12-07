@@ -9,7 +9,7 @@ the moving parts stay visible.
 
 1. **Repo storage** (done). A web app that creates bare repos on disk and lists them.
 2. **Clone and push over HTTP** (done). Put git's own `http-backend` behind basic auth.
-3. **Repo pages.** Browse files and commits using git plumbing (`ls-tree`, `cat-file`, `log`).
+3. **Repo pages** (in progress). Browse files and commits using git plumbing (`ls-tree`, `cat-file`, `log`).
 4. **Clone and push over SSH.** `authorized_keys` with a forced command that checks access.
 
 Each step has a short write-up in [`docs/`](docs) on how this was done back then.
